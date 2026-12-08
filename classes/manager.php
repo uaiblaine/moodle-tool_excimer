@@ -220,10 +220,21 @@ class manager {
     }
 
     /**
-     * Is this a unit test.
+     * Is this a unit test, or a script that builds or drops a test site.
+     *
+     * The Behat and PHPUnit utility scripts (admin/tool/behat/cli/util*.php, admin/tool/phpunit/cli/util.php)
+     * run against a site they are dropping or installing. A profile saved at their shutdown finds no tables,
+     * and the config read it needs rebuilds MUC files in the test dataroot after the drop, which the next
+     * install then refuses as "directory is not empty". Core defines PHPUNIT_UTIL as false in every PHPUnit
+     * run, so the constants are read by value.
+     *
+     * @return bool
      * @throws \dml_exception
      */
     public static function is_testing(): bool {
+        if ((defined('BEHAT_UTIL') && BEHAT_UTIL) || (defined('PHPUNIT_UTIL') && PHPUNIT_UTIL)) {
+            return true;
+        }
         if (!PHPUNIT_TEST && self::is_profiling()) {
             return false;
         }
